@@ -1,0 +1,487 @@
+{
+  "info": {
+    "_postman_id": "53002bf4-adee-49ee-939f-e946164b31a0",
+    "name": "BankApplication - Microservices",
+    "description": "Colección para probar los microservicios Client (puerto 8001) y Account/Transaction (puerto 8000). Ajusta los IDs y números de cuenta según las respuestas de creación.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "16890113"
+  },
+  "item": [
+    {
+      "name": "Clients - puerto 8001",
+      "item": [
+        {
+          "name": "Listar clientes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{client_url}}/api/clients",
+              "host": [
+                "{{client_url}}"
+              ],
+              "path": [
+                "api",
+                "clients"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener cliente por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{client_url}}/api/clients/{{client_id}}",
+              "host": [
+                "{{client_url}}"
+              ],
+              "path": [
+                "api",
+                "clients",
+                "{{client_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Crear cliente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dni\": \"1712345678\",\n  \"name\": \"Juan Perez\",\n  \"password\": \"123456\",\n  \"gender\": \"Male\",\n  \"age\": 30,\n  \"address\": \"Quito\",\n  \"phone\": \"0991234567\",\n  \"active\": true\n}"
+            },
+            "url": {
+              "raw": "{{client_url}}/api/clients",
+              "host": [
+                "{{client_url}}"
+              ],
+              "path": [
+                "api",
+                "clients"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar cliente (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dni\": \"1712345678\",\n  \"name\": \"Juan Perez Actualizado\",\n  \"password\": \"123456\",\n  \"gender\": \"Male\",\n  \"age\": 31,\n  \"address\": \"Quito\",\n  \"phone\": \"0991234567\",\n  \"active\": true\n}"
+            },
+            "url": {
+              "raw": "{{client_url}}/api/clients/{{client_id}}",
+              "host": [
+                "{{client_url}}"
+              ],
+              "path": [
+                "api",
+                "clients",
+                "{{client_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar estado del cliente (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"active\": false\n}"
+            },
+            "url": {
+              "raw": "{{client_url}}/api/clients/{{client_id}}",
+              "host": [
+                "{{client_url}}"
+              ],
+              "path": [
+                "api",
+                "clients",
+                "{{client_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar cliente",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{client_url}}/api/clients/{{client_id}}",
+              "host": [
+                "{{client_url}}"
+              ],
+              "path": [
+                "api",
+                "clients",
+                "{{client_id}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Accounts - puerto 8000",
+      "item": [
+        {
+          "name": "Listar cuentas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{account_url}}/api/accounts",
+              "host": [
+                "{{account_url}}"
+              ],
+              "path": [
+                "api",
+                "accounts"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener cuenta por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{account_url}}/api/accounts/{{account_id}}",
+              "host": [
+                "{{account_url}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "{{account_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Crear cuenta",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"number\": \"478758\",\n  \"type\": \"Savings\",\n  \"initialAmount\": 1000,\n  \"isActive\": true,\n  \"clientId\": \"1\"\n}"
+            },
+            "url": {
+              "raw": "{{account_url}}/api/accounts",
+              "host": [
+                "{{account_url}}"
+              ],
+              "path": [
+                "api",
+                "accounts"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar cuenta (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"number\": \"478758\",\n  \"type\": \"Savings\",\n  \"initialAmount\": 1200,\n  \"isActive\": true,\n  \"clientId\": \"1\"\n}"
+            },
+            "url": {
+              "raw": "{{account_url}}/api/accounts/{{account_id}}",
+              "host": [
+                "{{account_url}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "{{account_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar estado de cuenta (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": false\n}"
+            },
+            "url": {
+              "raw": "{{account_url}}/api/accounts/{{account_id}}",
+              "host": [
+                "{{account_url}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "{{account_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar cuenta",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{account_url}}/api/accounts/{{account_id}}",
+              "host": [
+                "{{account_url}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "{{account_id}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Transactions - puerto 8000",
+      "item": [
+        {
+          "name": "Listar transacciones",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{account_url}}/api/transactions",
+              "host": [
+                "{{account_url}}"
+              ],
+              "path": [
+                "api",
+                "transactions"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener transacción por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{account_url}}/api/transactions/{{transaction_id}}",
+              "host": [
+                "{{account_url}}"
+              ],
+              "path": [
+                "api",
+                "transactions",
+                "{{transaction_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Registrar depósito",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2026-12-17T10:00:00.000+00:00\",\n  \"type\": \"Deposit\",\n  \"amount\": 500,\n  \"accountId\": \"478758\"\n}"
+            },
+            "url": {
+              "raw": "{{account_url}}/api/transactions",
+              "host": [
+                "{{account_url}}"
+              ],
+              "path": [
+                "api",
+                "transactions"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Registrar retiro",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2026-12-17T10:05:00.000+00:00\",\n  \"type\": \"Withdrawal\",\n  \"amount\": 200,\n  \"accountId\": \"478758\"\n}"
+            },
+            "url": {
+              "raw": "{{account_url}}/api/transactions",
+              "host": [
+                "{{account_url}}"
+              ],
+              "path": [
+                "api",
+                "transactions"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Retiro con saldo insuficiente (debe responder Saldo no disponible)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2026-12-17T10:10:00.000+00:00\",\n  \"type\": \"Withdrawal\",\n  \"amount\": 5000,\n  \"accountId\": \"478758\"\n}"
+            },
+            "url": {
+              "raw": "{{account_url}}/api/transactions",
+              "host": [
+                "{{account_url}}"
+              ],
+              "path": [
+                "api",
+                "transactions"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reporte de estado de cuenta por cliente y fechas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{account_url}}/api/transactions/clients/{{client_id}}/report?dateTransactionStart={{date_start}}&dateTransactionEnd={{date_end}}",
+              "host": [
+                "{{account_url}}"
+              ],
+              "path": [
+                "api",
+                "transactions",
+                "clients",
+                "{{client_id}}",
+                "report"
+              ],
+              "query": [
+                {
+                  "key": "dateTransactionStart",
+                  "value": "{{date_start}}"
+                },
+                {
+                  "key": "dateTransactionEnd",
+                  "value": "{{date_end}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "client_url",
+      "value": "http://localhost:8001"
+    },
+    {
+      "key": "account_url",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "client_id",
+      "value": "1"
+    },
+    {
+      "key": "account_id",
+      "value": "1"
+    },
+    {
+      "key": "account_number",
+      "value": "478758"
+    },
+    {
+      "key": "transaction_id",
+      "value": "1"
+    },
+    {
+      "key": "date_start",
+      "value": "2026-12-01"
+    },
+    {
+      "key": "date_end",
+      "value": "2026-12-31"
+    }
+  ]
+}
