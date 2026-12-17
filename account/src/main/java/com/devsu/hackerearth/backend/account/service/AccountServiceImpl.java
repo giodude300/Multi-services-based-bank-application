@@ -71,33 +71,31 @@ public class AccountServiceImpl implements AccountService {
             throw new IllegalArgumentException("Account ID is required");
         }
 
-        Account account = accountRepository.findById(accountDto.getId())
-        .orElseGet(() -> {
-            if (accountDto.getNumber() == null
-                    || accountDto.getNumber().trim().isEmpty()) {
-                throw new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Account not found with id: " + accountDto.getId()
-                );
-            }
+        Account account = accountRepository.findById(accountDto.getId()).orElse(null);
 
-            return accountRepository.findByNumber(accountDto.getNumber().trim())
-                    .orElseThrow(() -> new ResponseStatusException(
-                            HttpStatus.NOT_FOUND,
-                            "Account not found with id: " + accountDto.getId()
-                    ));
-        });
+        if (account == null) {
+            account = accountRepository.findByNumber(String.valueOf(accountDto.getId())).orElse(null);
+        }
 
-        if (accountDto.getNumber() != null
-                && !account.getNumber().equals(accountDto.getNumber())) {
+        if (account == null && accountDto.getNumber() != null && !accountDto.getNumber().trim().isEmpty()) {
+            account = accountRepository.findByNumber(accountDto.getNumber().trim()).orElse(null);
+        }
+
+        if (account == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Account not found with id: " + accountDto.getId()
+            );
+        }
+
+        if (accountDto.getNumber() != null && !account.getNumber().equals(accountDto.getNumber())) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "El número de cuenta no puede modificarse"
             );
         }
 
-        if (accountDto.getClientId() != null
-                && !account.getClientId().equals(accountDto.getClientId())) {
+        if (accountDto.getClientId() != null && !account.getClientId().equals(accountDto.getClientId())) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "El propietario de la cuenta no puede modificarse"
@@ -109,8 +107,7 @@ public class AccountServiceImpl implements AccountService {
         }
 
         if (accountDto.getInitialAmount() != null) {
-            if (!Double.isFinite(accountDto.getInitialAmount())
-                    || accountDto.getInitialAmount() < 0) {
+            if (!Double.isFinite(accountDto.getInitialAmount()) || accountDto.getInitialAmount() < 0) {
                 throw new ResponseStatusException(
                         HttpStatus.BAD_REQUEST,
                         "El saldo inicial debe ser un valor válido y no negativo"
@@ -172,9 +169,7 @@ public class AccountServiceImpl implements AccountService {
             throw new IllegalArgumentException("Account type is required");
         }
 
-        if (accountDto.getInitialAmount() == null
-                || !Double.isFinite(accountDto.getInitialAmount())
-                || accountDto.getInitialAmount() < 0) {
+        if (accountDto.getInitialAmount() == null || !Double.isFinite(accountDto.getInitialAmount()) || accountDto.getInitialAmount() < 0) {
             throw new IllegalArgumentException("Initial amount must be a valid non-negative number");
         }
 

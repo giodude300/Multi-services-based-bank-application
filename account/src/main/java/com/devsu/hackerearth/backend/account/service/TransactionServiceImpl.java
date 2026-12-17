@@ -172,11 +172,12 @@ public class TransactionServiceImpl implements TransactionService {
 
         for (Account account : accounts) {
             List<Transaction> periodTransactions = transactionRepository
-                    .findByAccountIdAndDateBetweenOrderByIdAsc(
-                            account.getId(),
-                            dateTransactionStart,
-                            endOfDay.getTime()
-                    );
+                    .findByAccountIdOrderByIdAsc(account.getId())
+                    .stream()
+                    .filter(transaction -> transaction.getDate() != null)
+                    .filter(transaction -> !transaction.getDate().before(dateTransactionStart)
+                            && !transaction.getDate().after(endOfDay.getTime()))
+                    .collect(Collectors.toList());
 
             for (Transaction transaction : periodTransactions) {
                 report.add(new BankStatementDto(
