@@ -43,7 +43,13 @@ public class TransactionController {
     public ResponseEntity<TransactionDto> get(@PathVariable Long id) {
         // api/transactions/{id}
         // Get transactions by id
-        return ResponseEntity.ok(transactionService.getById(id));
+        TransactionDto transaction = transactionService.getById(id);
+
+        if (transaction == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(transaction);
     }
 
     @PostMapping
@@ -77,10 +83,10 @@ public class TransactionController {
     }
 
     @GetMapping("/clients/{clientId}/report")
-    public ResponseEntity<BankStatementDto> report(@PathVariable Long clientId, @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date dateTransactionStart, @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date dateTransactionEnd) {
+    public ResponseEntity<List<BankStatementDto>> report(@PathVariable Long clientId, @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date dateTransactionStart, @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date dateTransactionEnd) {
         // api/transactions/clients/{clientId}/report
         // Get report
-        BankStatementDto report = transactionService.getAllByAccountClientIdAndDateBetween(clientId, dateTransactionStart, dateTransactionEnd);
+        List<BankStatementDto> report = transactionService.getAllByAccountClientIdAndDateBetween(clientId, dateTransactionStart, dateTransactionEnd);
 
         return ResponseEntity.ok(report);
     }

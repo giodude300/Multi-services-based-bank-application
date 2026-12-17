@@ -19,9 +19,7 @@ import org.springframework.web.client.RestTemplate;
 import com.devsu.hackerearth.backend.account.model.Account;
 import com.devsu.hackerearth.backend.account.model.Transaction;
 import com.devsu.hackerearth.backend.account.model.dto.BankStatementDto;
-import com.devsu.hackerearth.backend.account.model.dto.AccountStatementDto;
 import com.devsu.hackerearth.backend.account.model.dto.ClientSummaryDto;
-import com.devsu.hackerearth.backend.account.model.dto.TransactionStatementDto;
 import com.devsu.hackerearth.backend.account.model.dto.PartialTransactionDto;
 import com.devsu.hackerearth.backend.account.model.dto.TransactionDto;
 import com.devsu.hackerearth.backend.account.repository.AccountRepository;
@@ -70,14 +68,14 @@ public class TransactionServiceImpl implements TransactionService {
             );
         }
 
-        Account account = findAccountByNumber(transactionDto.getAccountId());
+        Account account = findAccountById(transactionDto.getAccountId());
         validateTransaction(transactionDto, account);
 
         Transaction transaction = new Transaction();
         transaction.setDate( transactionDto.getDate() != null ? transactionDto.getDate() : new Date());
         transaction.setType(normalizeType(transactionDto.getType()));
         transaction.setAmount(signedAmount(transactionDto.getType(), transactionDto.getAmount()));
-        transaction.setAccountId(account.getNumber());
+        transaction.setAccountId(account.getId());
 
         Transaction savedTransaction = transactionRepository.save(transaction);
 
@@ -90,7 +88,7 @@ public class TransactionServiceImpl implements TransactionService {
     public TransactionDto update(Long id, TransactionDto transactionDto) {
         // Update transaction
         Transaction transaction = findTransaction(id);
-        Account account = findAccountByNumber(transaction.getAccountId());
+        Account account = findAccountById(transaction.getAccountId());
         validateTransaction(transactionDto, account);
 
         transaction.setDate(transactionDto.getDate() != null ? transactionDto.getDate() : transaction.getDate());
@@ -110,7 +108,7 @@ public class TransactionServiceImpl implements TransactionService {
         }
 
         Transaction transaction = findTransaction(id);
-        Account account = findAccountByNumber(transaction.getAccountId());
+        Account account = findAccountById(transaction.getAccountId());
 
         transaction.setDate(partialTransactionDto.getDate());
         recalculateBalances(account);
@@ -122,7 +120,7 @@ public class TransactionServiceImpl implements TransactionService {
     public void deleteById(Long id) {
         // Delete transaction
         Transaction transaction = findTransaction(id);
-        Account account = findAccountByNumber(transaction.getAccountId());
+        Account account = findAccountById(transaction.getAccountId());
 
         transactionRepository.delete(transaction);
         recalculateBalances(account);
@@ -130,7 +128,7 @@ public class TransactionServiceImpl implements TransactionService {
 
     @Override
     @Transactional(readOnly = true)
-    public BankStatementDto getAllByAccountClientIdAndDateBetween(Long clientId, Date dateTransactionStart, Date dateTransactionEnd) {
+    public List<BankStatementDto> getAllByAccountClientIdAndDateBetween(Long clientId, Date dateTransactionStart, Date dateTransactionEnd) {
 
         if (clientId == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "clientId es obligatorio");
@@ -169,44 +167,30 @@ public class TransactionServiceImpl implements TransactionService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Cliente no encontrado");
         }
 
-        List<Account> accounts = accountRepository.findByClientId(String.valueOf(clientId));
-        BankStatementDto report = new BankStatementDto();
-        report.setClientId(clientId);
-        report.setClientName(client.getName());
-        report.setAccounts(new java.util.LinkedHashMap<>());
+        List<Account> accounts = accountRepository.findByClientId(clientId);
+        List<BankStatementDto> report = new ArrayList<>();
 
         for (Account account : accounts) {
-            List<Transaction> allTransactions = transactionRepository
-                    .findByAccountIdOrderByIdAsc(account.getNumber());
-
-            double currentBalance = allTransactions.isEmpty()
-                    ? account.getInitialAmount()
-                    : allTransactions.get(allTransactions.size() - 1).getBalance();
-
             List<Transaction> periodTransactions = transactionRepository
                     .findByAccountIdAndDateBetweenOrderByIdAsc(
-                            account.getNumber(),
+                            account.getId(),
                             dateTransactionStart,
                             endOfDay.getTime()
                     );
 
-            List<TransactionStatementDto> transactionDtos = periodTransactions.stream()
-                    .map(transaction -> new TransactionStatementDto(
-                            transaction.getDate(),
-                            transaction.getType(),
-                            transaction.getAmount(),
-                            transaction.getBalance()
-                    ))
-                    .collect(Collectors.toList());
-
-            AccountStatementDto accountStatement = new AccountStatementDto();
-            accountStatement.setAccountType(account.getType());
-            accountStatement.setInitialAmount(account.getInitialAmount());
-            accountStatement.setActive(account.isActive());
-            accountStatement.setCurrentBalance(currentBalance);
-            accountStatement.setTransactions(transactionDtos);
-
-            report.getAccounts().put(account.getNumber(), accountStatement);
+            for (Transaction transaction : periodTransactions) {
+                report.add(new BankStatementDto(
+                        transaction.getDate(),
+                        client.getName(),
+                        account.getNumber(),
+                        account.getType(),
+                        account.getInitialAmount(),
+                        account.isActive(),
+                        transaction.getType(),
+                        transaction.getAmount(),
+                        transaction.getBalance()
+                ));
+            }
         }
 
         return report;
@@ -220,7 +204,7 @@ public class TransactionServiceImpl implements TransactionService {
                 .orElseThrow(() -> new EntityNotFoundException("Cuenta no encontrada"));
 
         Transaction transaction = transactionRepository
-                .findTopByAccountIdOrderByDateDescIdDesc(account.getNumber())
+                .findTopByAccountIdOrderByDateDescIdDesc(account.getId())
                 .orElseThrow(() -> new EntityNotFoundException("Transacción no encontrada para la cuenta: " + account.getNumber()));
 
         return toDto(transaction);
@@ -231,12 +215,12 @@ public class TransactionServiceImpl implements TransactionService {
                 .orElseThrow(() -> new EntityNotFoundException("Transacción no encontrada"));
     }
 
-    private Account findAccountByNumber(String accountNumber) {
-        if (accountNumber == null || accountNumber.trim().isEmpty()) {
+    private Account findAccountById(Long accountId) {
+        if (accountId == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "accountId es obligatorio");
         }
 
-        return accountRepository.findByNumber(accountNumber.trim())
+        return accountRepository.findById(accountId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Cuenta no encontrada"));
     }
 
@@ -267,7 +251,7 @@ public class TransactionServiceImpl implements TransactionService {
     }
 
     private void recalculateBalances(Account account) {
-        List<Transaction> transactions = transactionRepository.findByAccountIdOrderByIdAsc(account.getNumber());
+        List<Transaction> transactions = transactionRepository.findByAccountIdOrderByIdAsc(account.getId());
 
         double balance = account.getInitialAmount();
 

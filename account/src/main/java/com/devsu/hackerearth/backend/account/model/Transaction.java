@@ -18,5 +18,5 @@ public class Transaction extends Base {
 	private double balance;
 
 	@Column(name = "account_id")
-	private String accountId;
+	private Long accountId;
 }

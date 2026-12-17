@@ -1,3 +1,4 @@
+
 package com.devsu.hackerearth.backend.client.controller;
 
 import java.util.HashMap;
@@ -26,7 +27,10 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, String>> handleGeneral(Exception exception) {
-        return buildResponse(HttpStatus.INTERNAL_SERVER_ERROR, "Error interno del servidor");
+        return buildResponse(
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                "Error interno del servidor"
+        );
     }
 
     private ResponseEntity<Map<String, String>> buildResponse(HttpStatus status, String message) {

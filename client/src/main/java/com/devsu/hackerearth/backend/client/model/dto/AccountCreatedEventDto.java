@@ -11,5 +11,5 @@ public class AccountCreatedEventDto {
 
     private String accountNumber;
     private String accountType;
-    private String clientId;
+    private Long clientId;
 }

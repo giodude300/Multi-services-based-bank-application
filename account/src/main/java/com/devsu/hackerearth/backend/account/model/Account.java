@@ -17,5 +17,5 @@ public class Account extends Base {
     private boolean isActive;
 
     @Column(name = "client_id")
-    private String clientId;
+    private Long clientId;
 }

@@ -16,5 +16,5 @@ public class TransactionDto {
 	private String type;
 	private double amount;
 	private double balance;
-	private String accountId;
+	private Long accountId;
 }

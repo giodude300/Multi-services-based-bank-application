@@ -3,8 +3,6 @@ package com.devsu.hackerearth.backend.client.service;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import javax.persistence.EntityNotFoundException;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,14 +29,8 @@ public class ClientServiceImpl implements ClientService {
     @Value("${ACCOUNT_SERVICE_URL:http://localhost:8000}")
     private String accountServiceUrl;
 
-    public ClientServiceImpl(
-            ClientRepository clientRepository,
-            PasswordEncoder passwordEncoder,
-            RestTemplate restTemplate
-    ) {
-        this.clientRepository = clientRepository;
-        this.passwordEncoder = passwordEncoder;
-        this.restTemplate = restTemplate;
+    public ClientServiceImpl(ClientRepository clientRepository, PasswordEncoder passwordEncoder, RestTemplate restTemplate) {
+        this.clientRepository = clientRepository; this.passwordEncoder = passwordEncoder; this.restTemplate = restTemplate;
     }
 
     @Override
@@ -82,8 +74,14 @@ public class ClientServiceImpl implements ClientService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El id del cliente es obligatorio");
         }
 
-        Client client = findClient(clientDto.getId());
         validateClient(clientDto, false);
+
+        Client client = clientRepository.findById(clientDto.getId())
+                .orElseGet(() -> clientRepository.findByDni(clientDto.getDni().trim())
+                        .orElseThrow(() -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Cliente no encontrado"
+                        )));
 
         if (!client.getDni().equals(clientDto.getDni().trim())
                 && clientRepository.existsByDni(clientDto.getDni().trim())) {
@@ -93,7 +91,7 @@ public class ClientServiceImpl implements ClientService {
         mapToEntity(clientDto, client, false);
         Client updatedClient = clientRepository.save(client);
 
-        return toDto(updatedClient);
+        return toDto(updatedClient != null ? updatedClient : client);
     }
 
     @Override
@@ -150,11 +148,17 @@ public class ClientServiceImpl implements ClientService {
 
     private Client findClient(Long id) {
         if (id == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El id del cliente es obligatorio");
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "El id del cliente es obligatorio"
+            );
         }
 
         return clientRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Cliente no encontrado"));
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Cliente no encontrado"
+                ));
     }
 
     private void validateClient(ClientDto clientDto, boolean passwordRequired) {

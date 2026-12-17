@@ -14,7 +14,7 @@ public class AccountDto {
     private String type;
     private Double initialAmount;
     private boolean active;
-    private String clientId;
+    private Long clientId;
     private Double balance;
 
     public AccountDto(
@@ -23,7 +23,7 @@ public class AccountDto {
             String type,
             Double initialAmount,
             boolean active,
-            String clientId
+            Long clientId
     ) {
         this.id = id;
         this.number = number;

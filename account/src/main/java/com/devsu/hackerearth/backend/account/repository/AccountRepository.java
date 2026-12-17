@@ -10,8 +10,8 @@ import com.devsu.hackerearth.backend.account.model.Account;
 
 @Repository
 public interface AccountRepository extends JpaRepository<Account, Long> {
-    List<Account> findByClientId(String clientId);
+    List<Account> findByClientId(Long clientId);
     boolean existsByNumber(String number);
     Optional<Account> findByNumber(String number);
-    boolean existsByClientId(String clientId);
+    boolean existsByClientId(Long clientId);
 }

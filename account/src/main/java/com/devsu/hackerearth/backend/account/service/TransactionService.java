@@ -17,6 +17,6 @@ public interface TransactionService {
     public TransactionDto update(Long id, TransactionDto transactionDto);
     public TransactionDto partialUpdate(Long id, PartialTransactionDto partialTransactionDto);
     public void deleteById(Long id);
-    public BankStatementDto getAllByAccountClientIdAndDateBetween(Long clientId, @Param("dateTransactionStart") Date dateTransactionStart, @Param("dateTransactionEnd") Date dateTransactionEnd);
+    public List<BankStatementDto> getAllByAccountClientIdAndDateBetween(Long clientId, @Param("dateTransactionStart") Date dateTransactionStart, @Param("dateTransactionEnd") Date dateTransactionEnd);
     public TransactionDto getLastByAccountId(Long accountId);
 }

@@ -2,9 +2,9 @@ package com.devsu.hackerearth.backend.client.controller;
 
 import java.util.List;
 
-import org.springframework.http.HttpStatus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -36,21 +36,29 @@ public class ClientController {
 
     @GetMapping
     public ResponseEntity<List<ClientDto>> getAll() {
-        // api/clients
-        // Get all clients
         return ResponseEntity.ok(clientService.getAll());
     }
 
     @GetMapping("/{id}/summary")
     public ResponseEntity<ClientSummaryDto> getSummary(@PathVariable Long id) {
-        return ResponseEntity.ok(clientService.getSummary(id));
+        ClientSummaryDto summary = clientService.getSummary(id);
+
+        if (summary == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(summary);
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<ClientDto> get(@PathVariable Long id) {
-        // api/clients/{id}
-        // Get clients by id
-        return ResponseEntity.ok(clientService.getById(id));
+        ClientDto client = clientService.getById(id);
+
+        if (client == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(client);
     }
 
     @PostMapping
@@ -65,26 +73,44 @@ public class ClientController {
         // api/clients/{id}
         // Update client
         clientDto.setId(id);
-        return ResponseEntity.ok(clientService.update(clientDto));
+        ClientDto updatedClient = clientService.update(clientDto);
+        if (updatedClient == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(updatedClient);
     }
 
     @PatchMapping("/{id}")
     public ResponseEntity<ClientDto> partialUpdate(@PathVariable Long id, @RequestBody PartialClientDto partialClientDto) {
-        // api/accounts/{id}
-        // Partial update accounts
-        return ResponseEntity.ok(clientService.partialUpdate(id, partialClientDto));
+        ClientDto updatedClient = clientService.partialUpdate(id, partialClientDto);
+
+        if (updatedClient == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(updatedClient);
     }
 
     @PostMapping("/events/account-created")
     public ResponseEntity<Void> accountCreated(@RequestBody AccountCreatedEventDto event) {
-        logger.info("Cuenta {} creada para el cliente {}", event.getAccountNumber(), event.getClientId());
+        logger.info(
+                "Cuenta {} creada para el cliente {}",
+                event.getAccountNumber(),
+                event.getClientId()
+        );
+
         return ResponseEntity.accepted().build();
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
-        // api/clients/{id}
-        // Delete client
+        ClientDto client = clientService.getById(id);
+
+        if (client == null) {
+            return ResponseEntity.notFound().build();
+        }
+
         clientService.deleteById(id);
         return ResponseEntity.noContent().build();
     }

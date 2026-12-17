@@ -71,7 +71,22 @@ public class AccountServiceImpl implements AccountService {
             throw new IllegalArgumentException("Account ID is required");
         }
 
-        Account account = findAccount(accountDto.getId());
+        Account account = accountRepository.findById(accountDto.getId())
+        .orElseGet(() -> {
+            if (accountDto.getNumber() == null
+                    || accountDto.getNumber().trim().isEmpty()) {
+                throw new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Account not found with id: " + accountDto.getId()
+                );
+            }
+
+            return accountRepository.findByNumber(accountDto.getNumber().trim())
+                    .orElseThrow(() -> new ResponseStatusException(
+                            HttpStatus.NOT_FOUND,
+                            "Account not found with id: " + accountDto.getId()
+                    ));
+        });
 
         if (accountDto.getNumber() != null
                 && !account.getNumber().equals(accountDto.getNumber())) {
@@ -89,19 +104,27 @@ public class AccountServiceImpl implements AccountService {
             );
         }
 
-        if (accountDto.getInitialAmount() != null
-                && Double.compare(accountDto.getInitialAmount(), account.getInitialAmount()) != 0) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "El saldo inicial no puede modificarse"
-            );
-        }
-
         if (accountDto.getType() != null) {
             account.setType(accountDto.getType());
         }
 
-        return toDto(accountRepository.save(account));
+        if (accountDto.getInitialAmount() != null) {
+            if (!Double.isFinite(accountDto.getInitialAmount())
+                    || accountDto.getInitialAmount() < 0) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "El saldo inicial debe ser un valor válido y no negativo"
+                );
+            }
+
+            account.setInitialAmount(accountDto.getInitialAmount());
+        }
+
+        account.setActive(accountDto.isActive());
+
+        Account updatedAccount = accountRepository.save(account);
+
+        return toDto(updatedAccount != null ? updatedAccount : account);
     }
 
     @Override
@@ -121,7 +144,7 @@ public class AccountServiceImpl implements AccountService {
     public void deleteById(Long id) {
         Account account = findAccount(id);
 
-        if (transactionRepository.existsByAccountId(account.getNumber())) {
+        if (transactionRepository.existsByAccountId(account.getId())) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "No se puede eliminar la cuenta porque tiene movimientos registrados"
@@ -133,7 +156,7 @@ public class AccountServiceImpl implements AccountService {
      @Override
     @Transactional(readOnly = true)
     public boolean existsByClientId(Long clientId) {
-        return accountRepository.existsByClientId(String.valueOf(clientId));
+        return accountRepository.existsByClientId(clientId);
     }
 
     private Account findAccount(Long id) {
@@ -155,7 +178,7 @@ public class AccountServiceImpl implements AccountService {
             throw new IllegalArgumentException("Initial amount must be a valid non-negative number");
         }
 
-        if (accountDto.getClientId() == null || accountDto.getClientId().trim().isEmpty()) {
+        if (accountDto.getClientId() == null) {
             throw new IllegalArgumentException("Client ID is required");
         }
     }
@@ -170,7 +193,7 @@ public class AccountServiceImpl implements AccountService {
         dto.setActive(account.isActive());
         dto.setClientId(account.getClientId());
 
-        Double balance = transactionRepository.findTopByAccountIdOrderByIdDesc(account.getNumber())
+        Double balance = transactionRepository.findTopByAccountIdOrderByIdDesc(account.getId())
                 .map(Transaction::getBalance)
                 .orElse(account.getInitialAmount());
 
